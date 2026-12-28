@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="">
+<title>Stand-in page</title>
+<style>
+  body { margin: 0; background: #101418; color: #eee; font: 15px system-ui, sans-serif; }
+  #stage { position: relative; max-width: 960px; margin: 0 auto; background: #000; aspect-ratio: 16 / 9; }
+  video, iframe, play-av { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  h1 { font-size: 18px; margin: 12px 16px; }
+</style>
+</head>
+<body>
+<!--
+  A stand-in for the sites other than YouTube, for jcast's tests. The tests
+  serve it at addresses shaped like the real ones, with the site's name first:
+  /vimeo.com/22439234 stands for https://vimeo.com/22439234 (the extension
+  reads loopback addresses that way, see extension/content/sites.js).
+
+  Each site's stand-in is built the way the real page is, as far as jcast
+  cares:
+    vimeo.com             one plain <video>, already playing
+    m.twitch.tv           the same, on a channel's page: a live broadcast
+    www.ted.com           the talk in video#video, an advert in an element of its own on top of it
+    archive.org           the <video> inside a shadow tree, with nothing to play until the player's
+                          own button is pressed (telling the bare <video> to play gets nowhere)
+    www.dailymotion.com   no video here: the player is a frame from another origin
+    geo.dailymotion.com   that frame: video#video, and adverts in .ad-video
+
+  `window.fake` plays the part of the person and of the site.
+-->
+<div id="stage"></div>
+<h1 id="heading"></h1>
+<script>
+(() => {
+  const SRC = '__SRC__', FRAMES = '__FRAMES__';
+  const parts = location.pathname.split('/');
+  const site = parts[1];
+  const stage = document.getElementById('stage');
+  const make = () => { const v = document.createElement('video'); v.playsInline = true; return v; };
+  let video = null, advert = null, key = new URLSearchParams(location.search).get('key');
+  let presses = 0;               // of the player's own play button
+
+  function titled(shared, tab) {
+    document.querySelector('meta[property="og:title"]').content = shared;
+    document.title = tab;
+    document.getElementById('heading').textContent = shared || tab;
+  }
+
+  if (site === 'vimeo.com') {
+    key = 'vimeo:' + parts[2];
+    titled('A short film', 'A short film on Vimeo');
+    video = stage.appendChild(make());
+    video.src = SRC;
+    video.play().catch(() => {});
+  } else if (site === 'm.twitch.tv') {
+    key = 'twitch:' + parts[2].toLowerCase();
+    titled('Twitch', 'Somebody - Twitch');
+    video = stage.appendChild(make());
+    video.src = SRC;
+    video.play().catch(() => {});
+  } else if (site === 'www.ted.com') {
+    key = 'ted:' + parts[3];
+    titled('A talk about tests', 'Somebody: A talk about tests | TED Talk');
+    video = stage.appendChild(make());
+    video.id = 'video';
+    stage.appendChild(make()).style.display = 'none';          // a spare the page never uses
+    advert = stage.appendChild(make());                         // drawn over the talk while it runs
+    advert.style.display = 'none';
+    video.src = SRC;
+    video.play().catch(() => {});
+  } else if (site === 'archive.org') {
+    key = 'archive:' + parts[3];
+    titled('Test film', 'Test film : Free Download, Borrow, and Streaming : Internet Archive');
+    const host = stage.appendChild(document.createElement('play-av'));
+    const tree = host.attachShadow({ mode: 'open' });
+    video = tree.appendChild(make());
+    video.style.cssText = 'width:100%;height:100%;display:block';
+    const button = tree.appendChild(document.createElement('div'));
+    button.className = 'jw-icon-display';
+    button.addEventListener('click', () => {                    // as the real player's button does: start, or toggle
+      presses++;
+      if (!video.src) video.src = SRC;
+      if (video.paused || presses === 1) video.play().catch(() => {}); else video.pause();
+    });
+  } else if (site === 'www.dailymotion.com') {
+    titled('', 'A clip in a frame - video Dailymotion');
+    const frame = document.createElement('iframe');
+    frame.referrerPolicy = 'unsafe-url';                        // as on the real site, the frame can tell whose page it is on
+    frame.allow = 'autoplay';
+    frame.src = FRAMES + '/geo.dailymotion.com/player.html?key=dailymotion:' + parts[3];
+    stage.appendChild(frame);
+  } else if (site === 'geo.dailymotion.com') {
+    document.getElementById('heading').remove();
+    video = stage.appendChild(make());
+    video.id = 'video';
+    advert = stage.appendChild(make());
+    advert.className = 'ad-video';
+    advert.style.display = 'none';
+    video.src = SRC;
+    video.play().catch(() => {});
+  }
+
+  window.fake = {
+    video,
+    ad(on, wait) {               // an advert takes over, in its own element, then hands back.
+      if (on) {                  // `wait`: the site makes room first and the advert turns up that many ms later
+        video.pause();
+        const begin = () => {
+          advert.style.display = '';
+          advert.muted = true;
+          advert.src = SRC;
+          advert.play().catch(() => {});
+        };
+        if (wait) setTimeout(begin, wait); else begin();
+      } else {
+        advert.pause();
+        advert.removeAttribute('src');
+        advert.load();
+        advert.style.display = 'none';
+        video.play().catch(() => {});
+      }
+    },
+    state() {
+      if (!video) return null;
+      return { id: key, t: video.currentTime, paused: video.paused, muted: video.muted, rate: video.playbackRate,
+               ready: video.readyState, ended: video.ended, seeking: video.seeking, hidden: document.hidden,
+               duration: video.duration || 0, presses };
+    },
+  };
+})();
+</script>
+</body>
+</html>

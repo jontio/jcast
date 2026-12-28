@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand-in video page</title>
+<style>
+  body { margin: 0; background: #0f0f0f; color: #eee; font: 15px system-ui, sans-serif; }
+  #player-container { max-width: 960px; margin: 0 auto; }
+  #movie_player { position: relative; background: #000; aspect-ratio: 16 / 9; }
+  video { width: 100%; height: 100%; display: block; }
+  h1 { font-size: 18px; margin: 12px 16px; }
+  nav { margin: 0 16px; display: flex; gap: 12px; }
+  nav a { color: #8ab4f8; }
+</style>
+</head>
+<body>
+<!--
+  A stand-in for a YouTube watch page, for jcast's tests. It has the parts the
+  extension relies on: the address /watch?v=<id>, a #movie_player element
+  carrying the player's own methods, and the <video> inside it. `window.fake`
+  plays the part of the person and of YouTube itself.
+-->
+<div id="player-container">
+  <div id="movie_player" class="html5-video-player">
+    <div class="html5-video-container"><video class="video-stream html5-main-video" playsinline></video></div>
+  </div>
+</div>
+<h1 id="title"></h1>
+<nav id="links"></nav>
+<script>
+(() => {
+  const CATALOGUE = JSON.parse('__CATALOGUE__');
+  const params = new URLSearchParams(location.search);
+  const player = document.getElementById('movie_player');
+  const video = player.querySelector('video');
+  let id = params.get('v');
+  let speed = 1;                 // "YouTube's own" speed setting
+  let adReturn = null;
+  const pauseInBackground = params.get('bgpause') === '1';
+
+  function load(startAt) {
+    const item = CATALOGUE[id] || { title: 'Unknown video', src: '' };
+    document.getElementById('title').textContent = item.title;
+    document.title = item.title + ' - YouTube';
+    video.src = item.src;
+    video.playbackRate = speed;
+    if (startAt) video.addEventListener('loadedmetadata', () => { video.currentTime = startAt; }, { once: true });
+    video.play().catch(() => {});
+  }
+
+  // The methods YouTube's real player element carries.
+  player.getVideoData = () => ({ video_id: id, title: (CATALOGUE[id] || {}).title || '', isLive: false });
+  player.getDuration = () => video.duration || 0;
+  player.getCurrentTime = () => video.currentTime;
+  player.getPlaybackRate = () => speed;
+  player.setPlaybackRate = (r) => { speed = r; video.playbackRate = r; };
+  player.getPlayerState = () => video.ended ? 0 : video.paused ? 2 : video.readyState < 3 ? 3 : 1;
+  player.seekTo = (t) => { video.currentTime = t; };
+  player.playVideo = () => { video.play().catch(() => {}); };
+  player.pauseVideo = () => video.pause();
+
+  // What the person, or YouTube, might do.
+  window.fake = {
+    video,
+    goto(next) {                 // tap another video: the page changes without reloading
+      id = next;
+      history.pushState({}, '', '/watch?v=' + next + (pauseInBackground ? '&bgpause=1' : ''));
+      load(0);
+    },
+    leave() {                    // back to the home feed: the player is closed
+      history.pushState({}, '', '/');
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    },
+    ad(on) {                     // an advert takes over the same <video>, then gives it back
+      if (on) {
+        adReturn = video.currentTime;
+        player.classList.add('ad-showing');
+        video.currentTime = 1;
+      } else {
+        player.classList.remove('ad-showing');
+        video.currentTime = adReturn;
+      }
+    },
+    state() {
+      return { id, t: video.currentTime, paused: video.paused, muted: video.muted, rate: video.playbackRate,
+               speed, ready: video.readyState, ended: video.ended, seeking: video.seeking, hidden: document.hidden,
+               duration: video.duration || 0 };
+    },
+  };
+
+  if (pauseInBackground) {       // what YouTube's mobile site does when the phone is locked
+    document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
+  }
+
+  const links = document.getElementById('links');
+  for (const key of Object.keys(CATALOGUE)) {
+    const a = document.createElement('a');
+    a.href = '/watch?v=' + key;
+    a.textContent = CATALOGUE[key].title;
+    a.addEventListener('click', (e) => { e.preventDefault(); window.fake.goto(key); });
+    links.appendChild(a);
+  }
+  const startAt = Number(params.get('t') || 0);
+  if (id) load(startAt);
+})();
+</script>
+</body>
+</html>

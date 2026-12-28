@@ -1,0 +1,103 @@
+{
+  "manifest_version": 2,
+  "name": "jcast",
+  "version": "0.2.1",
+  "description": "Play the video you are watching on your TV, in step with your phone: YouTube, Vimeo, Dailymotion, Twitch, TED, the Internet Archive and BBC iPlayer. Works with a jcast receiver on your home network.",
+  "author": "jcast",
+  "icons": {
+    "48": "icons/jcast.svg",
+    "96": "icons/jcast.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "jcast-tv@jcast.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "scripts": [
+      "link.js",
+      "background.js"
+    ],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "exclude_matches": [
+        "*://music.youtube.com/*",
+        "*://studio.youtube.com/*",
+        "*://tv.youtube.com/*",
+        "*://accounts.youtube.com/*"
+      ],
+      "js": [
+        "content/core.js",
+        "content/youtube.js",
+        "content/sites.js",
+        "link.js",
+        "content/ui.js",
+        "content/main.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://vimeo.com/*",
+        "*://www.vimeo.com/*",
+        "*://dailymotion.com/*",
+        "*://www.dailymotion.com/*",
+        "*://www.twitch.tv/*",
+        "*://m.twitch.tv/*",
+        "*://www.ted.com/*",
+        "*://archive.org/details/*",
+        "*://www.bbc.co.uk/iplayer",
+        "*://www.bbc.co.uk/iplayer/*"
+      ],
+      "js": [
+        "content/core.js",
+        "content/youtube.js",
+        "content/sites.js",
+        "link.js",
+        "content/ui.js",
+        "content/main.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://geo.dailymotion.com/*",
+        "*://emp.bbc.co.uk/*",
+        "*://emp.bbc.com/*"
+      ],
+      "js": [
+        "content/core.js",
+        "content/youtube.js",
+        "content/sites.js",
+        "link.js",
+        "content/ui.js",
+        "content/main.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "browser_action": {
+    "default_title": "jcast",
+    "default_icon": "icons/jcast.svg",
+    "default_popup": "popup/popup.html"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  }
+}

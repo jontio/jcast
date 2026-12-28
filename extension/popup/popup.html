@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jcast</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body class="popup">
+<main>
+  <section class="card">
+    <div class="row">
+      <div><div class="big" id="tv-name">jcast</div><div class="dim" id="summary"></div></div>
+      <span class="pill" id="tv-link"></span>
+    </div>
+    <div id="now" hidden>
+      <p class="dim" style="margin:12px 0 0">On the TV</p>
+      <div class="now-title" id="now-title"></div>
+      <div class="dim" id="now-state"></div>
+    </div>
+    <div class="buttons">
+      <button type="button" id="toggle"></button>
+      <button type="button" class="quiet" id="stop" hidden>Stop the TV</button>
+    </div>
+  </section>
+  <button type="button" class="quiet" id="settings" style="width:100%">Settings</button>
+  <p class="dim" id="about" style="text-align:center;font-size:.8rem;margin:10px 0 0"></p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

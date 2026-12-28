@@ -1,0 +1,52 @@
+[
+  {"link": "aqz-KE-bpKQ", "key": "aqz-KE-bpKQ"},
+  {"link": "https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=3s", "key": "aqz-KE-bpKQ"},
+  {"link": "https://m.youtube.com/watch?feature=x&v=aqz-KE-bpKQ", "key": "aqz-KE-bpKQ"},
+  {"link": "https://youtu.be/aqz-KE-bpKQ?si=abc", "key": "aqz-KE-bpKQ"},
+  {"link": "https://www.youtube.com/shorts/aqz-KE-bpKQ", "key": "aqz-KE-bpKQ"},
+  {"link": "https://www.youtube.com/live/aqz-KE-bpKQ", "key": "aqz-KE-bpKQ"},
+
+  {"link": "https://vimeo.com/22439234", "key": "vimeo:22439234", "phone": true},
+  {"link": "https://vimeo.com/22439234?share=copy", "key": "vimeo:22439234", "phone": true},
+  {"link": "https://vimeo.com/channels/staffpicks/22439234", "key": "vimeo:22439234", "phone": true},
+  {"link": "https://vimeo.com/groups/motion/videos/22439234", "key": "vimeo:22439234", "phone": true},
+  {"link": "https://vimeo.com/123456789/abcdef1234", "key": "vimeo:123456789/abcdef1234", "phone": true},
+  {"link": "https://player.vimeo.com/video/123456789?h=abcdef1234", "key": "vimeo:123456789/abcdef1234"},
+  {"link": "https://player.vimeo.com/video/22439234", "key": "vimeo:22439234"},
+  {"link": "https://vimeo.com/watch", "key": null, "phone": true},
+  {"link": "https://vimeo.com/user1234567", "key": null, "phone": true},
+
+  {"link": "https://www.dailymotion.com/video/x5kesuj", "key": "dailymotion:x5kesuj", "phone": true},
+  {"link": "https://www.dailymotion.com/video/x5kesuj_some-old-style-title", "key": "dailymotion:x5kesuj", "phone": true},
+  {"link": "https://dai.ly/x5kesuj", "key": "dailymotion:x5kesuj"},
+  {"link": "https://www.dailymotion.com/playlist/x6hynp", "key": null, "phone": true},
+
+  {"link": "https://www.twitch.tv/videos/6528877", "key": "twitch:videos/6528877", "phone": true},
+  {"link": "https://m.twitch.tv/videos/6528877?desktop-redirect=true", "key": "twitch:videos/6528877", "phone": true},
+  {"link": "https://m.twitch.tv/LofiGirl", "key": "twitch:lofigirl", "phone": true},
+  {"link": "https://www.twitch.tv/lofigirl/", "key": "twitch:lofigirl", "phone": true},
+  {"link": "https://www.twitch.tv/directory", "key": null, "phone": true},
+  {"link": "https://www.twitch.tv/lofigirl/about", "key": null, "phone": true},
+  {"link": "https://m.twitch.tv/", "key": null, "phone": true},
+
+  {"link": "https://www.ted.com/talks/dan_dennett_the_illusion_of_consciousness", "key": "ted:dan_dennett_the_illusion_of_consciousness", "phone": true},
+  {"link": "https://www.ted.com/talks/dan_dennett_the_illusion_of_consciousness/transcript?language=en", "key": "ted:dan_dennett_the_illusion_of_consciousness", "phone": true},
+  {"link": "https://www.ted.com/talks", "key": null, "phone": true},
+
+  {"link": "https://archive.org/details/BigBuckBunny_124", "key": "archive:BigBuckBunny_124", "phone": true},
+  {"link": "https://archive.org/details/BigBuckBunny_124/some-file.mp4", "key": "archive:BigBuckBunny_124", "phone": true},
+  {"link": "https://archive.org/embed/BigBuckBunny_124", "key": "archive:BigBuckBunny_124"},
+  {"link": "https://archive.org/search?query=bunny", "key": null, "phone": true},
+
+  {"link": "https://www.bbc.co.uk/iplayer/episode/m00353tb/some-programme-series-1-episode-2", "key": "bbc:m00353tb", "phone": true},
+  {"link": "https://www.bbc.co.uk/iplayer/episode/b0078951", "key": "bbc:b0078951", "phone": true},
+  {"link": "https://www.bbc.co.uk/iplayer", "key": null, "phone": true},
+  {"link": "https://www.bbc.co.uk/news/articles/c1234567890o", "key": null, "phone": true},
+
+  {"link": "http://127.0.0.1:8123/vimeo.com/22439234", "key": "vimeo:22439234", "phone": true, "receiver": false},
+  {"link": "https://example.com/watch?v=aqz-KE-bpKQ", "key": null, "phone": true},
+  {"link": "https://example.com/vimeo.com/22439234", "key": null, "phone": true, "receiver": false},
+  {"link": "https://archive.org.example.com/details/BigBuckBunny_124", "key": null, "phone": true, "receiver": false},
+  {"link": "hello", "key": null},
+  {"link": "", "key": null}
+]
