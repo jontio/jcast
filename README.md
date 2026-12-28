@@ -40,6 +40,8 @@ menu and settings page need that part (see [If something is wrong](#if-something
     cd jcast
     ./install.sh
 
+If there is no `git`, install it first: `sudo apt install git`.
+
 Run it as the user who is logged in on the TV computer's desktop. It:
 
 1. installs `mpv` and Python if they are missing (asks for your password);
@@ -55,6 +57,10 @@ To try the TV side straight away, with no phone:
 
     jcast play https://youtu.be/aqz-KE-bpKQ
     jcast stop
+
+If the `jcast` command is not found, log out and back in: the installer puts it
+in `~/.local/bin`, which some systems only look in if it was there at login.
+Until then, `~/.local/bin/jcast` works.
 
 ## Phone
 
