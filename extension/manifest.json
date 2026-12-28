@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "jcast",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Play the video you are watching on your TV, in step with your phone: YouTube, Vimeo, Dailymotion, Twitch, TED, the Internet Archive and BBC iPlayer. Works with a jcast receiver on your home network.",
   "author": "jcast",
   "icons": {

@@ -74,6 +74,8 @@ def _coerce(key: str, value: Any, default: Any) -> Any:
         if isinstance(default, float):
             return float(value)
         if isinstance(default, list):
+            if isinstance(value, str):          # one entry, written without the brackets
+                return [value] if value else []
             return [str(v) for v in value]
         return str(value)
     except (TypeError, ValueError):

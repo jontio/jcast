@@ -244,7 +244,9 @@
     const page = () => (told && performance.now() - toldAt < 4000 ? told : null);
     return { page: adapter(site, page), framed: true, info: () => null,
              setPage(about) { told = about; toldAt = performance.now(); },
-             from: (e) => e.source === window.parent && (!parentOrigin || e.origin === parentOrigin) };
+             // A page that hides its address from us is not believed: it could be anybody's, choosing what the
+             // TV plays. (The site's own page can still reach us through the background script.)
+             from: (e) => !!parentOrigin && e.source === window.parent && e.origin === parentOrigin };
   }
 
   const api = { keyOf, forPage };

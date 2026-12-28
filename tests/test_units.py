@@ -1,6 +1,8 @@
 """Small pieces that need no player or network."""
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -13,6 +15,45 @@ from jcast.player import (display_env, edl_for, friendly_error, header_fields, p
                           wake_commands, ytdl_format)
 from jcast.resolve import Resolved, command, explain  # noqa: E402
 from jcast.server import Receiver  # noqa: E402
+
+
+class ConfigTest(unittest.TestCase):
+    def test_a_list_setting_may_be_given_as_one_entry(self):
+        for value, want in (("bbc=firefox", ["bbc=firefox"]), (["bbc=firefox", "ted=chrome"], ["bbc=firefox", "ted=chrome"]),
+                            ("", []), ([], [])):
+            self.assertEqual(config._coerce("sign_in", value, []), want)
+
+
+class InstallerTest(unittest.TestCase):
+    """install.sh, with stand-ins for everything that would touch this computer."""
+
+    def test_a_fresh_copy_of_the_project_installs(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with tempfile.TemporaryDirectory() as tmp:
+            copy, stubs, home = (os.path.join(tmp, name) for name in ("copy", "stubs", "home"))
+            os.makedirs(copy)                    # what a git clone has: no dist/
+            shutil.copy(os.path.join(root, "install.sh"), copy)
+            shutil.copytree(os.path.join(root, "receiver"), os.path.join(copy, "receiver"))
+            os.makedirs(stubs)
+            tools = os.path.join(home, ".local", "share", "jcast", "bin")
+            os.makedirs(tools)
+            for folder, names in ((stubs, ("systemctl", "pkill", "sudo", "mpv", "apt-get", "sleep")), (tools, ("yt-dlp", "deno"))):
+                for name in names:
+                    path = os.path.join(folder, name)
+                    with open(path, "w") as f:
+                        f.write("#!/bin/sh\necho stand-in 1.0\n")
+                    os.chmod(path, 0o755)
+            env = {"HOME": home, "XDG_RUNTIME_DIR": tmp, "PATH": stubs + ":/usr/bin:/bin", "LANG": "C.UTF-8"}
+            out = subprocess.run(["bash", os.path.join(copy, "install.sh")], env=env, cwd=tmp, text=True,
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+            self.assertEqual(out.returncode, 0, out.stdout)
+            self.assertIn("Done. Next: connect your phone", out.stdout)
+            if sys.version_info >= (3, 11):
+                with open(os.path.join(tmp, "json.py"), "w") as f:
+                    f.write("raise SystemExit('loaded from the current folder')\n")
+                out = subprocess.run([os.path.join(home, ".local", "bin", "jcast"), "--version"], env=env, cwd=tmp,
+                                     capture_output=True, text=True, timeout=30)
+                self.assertEqual(out.returncode, 0, out.stderr)
 
 
 class HelpersTest(unittest.TestCase):

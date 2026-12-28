@@ -29,3 +29,22 @@ Deno.test("sites: the tests' stand-in pages are read as the site they stand for,
   eq(keyOf("http://127.0.0.1:4567/watch?v=jcastTEST01"), null);
   eq(keyOf("http://192.168.1.20:4567/vimeo.com/22439234"), null);
 });
+
+Deno.test("sites: a player's frame believes only a page it can tell is the site's own", () => {
+  const parent = {};
+  const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  const frameOn = (referrer) => {
+    set("location", { href: "https://geo.dailymotion.com/player.html" });
+    set("document", { referrer });
+    set("window", { parent });
+    return globalThis.JCastSites.forPage(true);
+  };
+  const eq = (a, b) => { if (a !== b) throw new Error(`expected ${b}, got ${a}`); };
+  const own = frameOn("https://www.dailymotion.com/");
+  eq(own.from({ source: parent, origin: "https://www.dailymotion.com" }), true);
+  eq(own.from({ source: parent, origin: "https://evil.example" }), false);
+  eq(own.from({ source: {}, origin: "https://www.dailymotion.com" }), false);
+  eq(frameOn("https://evil.example/"), null);
+  // A page can hide its address from the frames in it.
+  eq(frameOn("").from({ source: parent, origin: "https://evil.example" }), false);
+});

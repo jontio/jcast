@@ -36,7 +36,7 @@ menu and settings page need that part (see [If something is wrong](#if-something
 
 ## Install the receiver (TV computer)
 
-    git clone <this project> jcast     # or copy the folder across
+    git clone https://github.com/jontio/jcast
     cd jcast
     ./install.sh
 
@@ -64,15 +64,18 @@ addons.mozilla.org, so the phone shows no adverts either) and **jcast**.
 Firefox only installs extensions that Mozilla has signed. Signing your own
 copy is free and automatic, and it does not publish it:
 
-1. Build the package: `python3 tools/build-extension.py` writes `dist/jcast-<version>.zip`.
-2. Sign in at <https://addons.mozilla.org/developers/>, choose **Submit a New
+1. Give your copy an ID of its own: in `extension/manifest.json`, change
+   `jcast-tv@jcast.local` to something of yours, such as `jcast@yourname.example`.
+   Mozilla ties an ID to the account that first used it, and that one is taken.
+2. Build the package: `python3 tools/build-extension.py` writes `dist/jcast-<version>.zip`.
+3. Sign in at <https://addons.mozilla.org/developers/>, choose **Submit a New
    Add-on**, then **On your own**, and upload the zip. After a minute or two
    you can download the signed `.xpi` file.
-3. Give it to the receiver so the phone can fetch it:
+4. Give it to the receiver so the phone can fetch it:
    `./install.sh --xpi ~/Downloads/<the signed file>.xpi`
-4. On the phone, open `http://<TV computer's address>:8750/` in Firefox and
+5. On the phone, open `http://<TV computer's address>:8750/` in Firefox and
    download the extension from that page.
-5. In Firefox for Android: **Settings > About Firefox**, tap the Firefox logo
+6. In Firefox for Android: **Settings > About Firefox**, tap the Firefox logo
    five times to switch on the debug menu, go back to **Settings**, choose
    **Install extension from file** and pick the downloaded file.
    (Menu names move around between Firefox versions; the option is the one
@@ -311,6 +314,21 @@ On a system with no systemd user session the installer adds
   (`jcast forget`, or a reinstall with `--purge`). Use **Forget this TV** in
   the extension's settings and pair again.
 
+## Security
+
+jcast is made for a home network you trust.
+
+- Only paired phones can control the TV. Pairing takes the six-digit code from
+  the TV screen, and a code stops working after five wrong tries or three minutes.
+- A paired phone can only ask for videos on the [sites](#sites) above, by their
+  ID. The receiver never fetches an address that a phone sends it.
+- What the phone and the receiver say to each other is not encrypted. Somebody
+  who can listen in on your network could see what you are watching, and could
+  copy the phone's key and control playback. `jcast forget` cancels a key.
+- Do not forward the port (8750) from the internet to the TV computer.
+- The receiver downloads `yt-dlp` and Deno from their GitHub releases, and
+  updates `yt-dlp` daily. Set `auto_update` to `false` to stop that.
+
 ## Tests
 
     python3 -m unittest discover -s tests               # everything that runs offline (about five minutes)
@@ -377,3 +395,12 @@ with no window on screen.
       options/, popup/      settings and pairing; the toolbar popup
     tools/build-extension.py
     tests/
+
+## Licence
+
+jcast is free software under the [GNU General Public License, version 3](LICENSE)
+or (at your option) any later version. It comes with no warranty.
+
+It relies on [mpv](https://mpv.io), [yt-dlp](https://github.com/yt-dlp/yt-dlp) and
+[Deno](https://deno.com), which are separate projects with licences of their own.
+It has no connection with any of the sites it plays from.

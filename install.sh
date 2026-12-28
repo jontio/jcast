@@ -97,7 +97,7 @@ if [ "$MODE" = uninstall ]; then uninstall no; exit 0; fi
 if [ "$MODE" = purge ]; then uninstall yes; exit 0; fi
 
 [ -f "$HERE/receiver/jcast/__main__.py" ] || die "run this from a copy of the jcast project (receiver/ is missing next to install.sh)."
-have apt-get || die "this installer is for Debian and Ubuntu-like systems, and apt-get was not found. The README lists what to install by hand."
+have apt-get || die "this installer is for Debian and Ubuntu-like systems, and apt-get was not found. It needs mpv and Python 3.9 or newer."
 [ -z "$XPI" ] || [ -f "$XPI" ] || die "extension file not found: $XPI"
 
 # ----------------------------------------------------------------- packages
@@ -136,7 +136,8 @@ find "$DATA_DIR/app" -name '__pycache__' -type d -prune -exec rm -rf {} +
 cat > "$LAUNCHER" <<EOF
 #!/bin/sh
 # Starts jcast from its installed copy. Written by install.sh.
-PYTHONPATH="$DATA_DIR/app\${PYTHONPATH:+:\$PYTHONPATH}" exec python3 -m jcast "\$@"
+# PYTHONSAFEPATH: do not load Python files from whatever folder this is run in (Python 3.11 and newer).
+PYTHONSAFEPATH=1 PYTHONPATH="$DATA_DIR/app\${PYTHONPATH:+:\$PYTHONPATH}" exec python3 -m jcast "\$@"
 EOF
 chmod +x "$LAUNCHER"
 note "Installed $("$LAUNCHER" --version) to $DATA_DIR/app"
@@ -157,7 +158,8 @@ if [ -n "$XPI" ]; then
   note "Phones can download the extension from this computer (see the end of this output)."
 fi
 # The newest unsigned package, for a phone to fetch and upload to Mozilla for signing.
-PACKAGE="$(ls -1 "$HERE"/dist/jcast-*.zip 2>/dev/null | sort -V | tail -n 1)"
+# There is none in a fresh copy of the project, and that must not end the installation.
+PACKAGE="$(ls -1 "$HERE"/dist/jcast-*.zip 2>/dev/null | sort -V | tail -n 1 || true)"
 if [ -n "$PACKAGE" ]; then
   cp -- "$PACKAGE" "$DATA_DIR/jcast-extension.zip"
 fi
